@@ -30,3 +30,28 @@ for column, (mode, kg) in zip(columns, results.items()):
         value=f"{kg:.1f} kg CO₂e",
         help=f"≈ {travel_distance_km(straight_km, mode):.0f} km travelled",
     )
+
+# Bar chart comparing the three modes
+st.bar_chart(results, x_label="Mode", y_label="kg CO₂e per person")
+
+# Headline: how much the train saves compared with the worst option
+train_kg = results["Train"]
+worst_mode = max(results, key=results.get)
+saving = results[worst_mode] - train_kg
+st.success(
+    f"Taking the train instead of the {worst_mode.lower()} saves about "
+    f"**{saving:.1f} kg CO₂e** ({saving / results[worst_mode]:.0%} less)."
+)
+
+# Explain the method so users (and interviewers) can see the assumptions
+with st.expander("How is this calculated?"):
+    st.markdown(
+        """
+- **Distance:** straight-line distance between the cities (haversine formula),
+  then +20% for train and car to allow for real routes. Flights use the straight
+  line, because the government flight factor already includes an 8% uplift.
+- **Emissions:** UK Government GHG Conversion Factors 2026 (DESNZ), in kg CO₂e per km.
+  The car figure assumes one person in an average car. The plane figure includes
+  radiative forcing (the extra warming effect of emissions at high altitude).
+"""
+    )
